@@ -1,0 +1,254 @@
+1.Recursive Non Recursive
+def fibo_non(n):
+    a = 0
+    b = 1
+    for i in range(n):
+        print(a, end=" ")
+        temp = a + b
+        a = b
+        b = temp
+
+def fibo_rec(n):
+    if n <= 1:
+        return n
+    return fibo_rec(n - 1) + fibo_rec(n - 2)
+
+
+n = int(input("Enter number of terms: "))
+
+print("Fibonacci series (non-recursive):")
+fibo_non(n)
+
+print("\nFibonacci series (recursive):")
+for i in range(n):
+    print(fibo_rec(i), end=" ")
+----------------------------------------------------
+
+2.Greedy Huffman Encoding
+text = input("Enter the text: ")
+
+freq = {}
+for ch in text:
+    if ch in freq:
+        freq[ch] = freq[ch] + 1
+    else:
+        freq[ch] = 1
+
+# Each item: [frequency, [char, code], [char, code], ...]
+items = []
+for ch in freq:
+    items.append([freq[ch], [ch, ""]])
+
+# Greedy step: sort, then merge the two lowest frequency items
+while len(items) > 1:
+    items.sort()
+    low = items.pop(0)
+    high = items.pop(0)
+    for pair in low[1:]:
+        pair[1] = "0" + pair[1]
+    for pair in high[1:]:
+        pair[1] = "1" + pair[1]
+    items.append([low[0] + high[0]] + low[1:] + high[1:])
+
+codes = {}
+for pair in items[0][1:]:
+    codes[pair[0]] = pair[1]
+
+print("\nChar  Freq  Code")
+for pair in items[0][1:]:
+    print(pair[0], "    ", freq[pair[0]], "   ", pair[1])
+
+encoded = ""
+for ch in text:
+    encoded = encoded + codes[ch]
+
+print("\nEncoded text:", encoded)
+print("Original size:", len(text) * 8, "bits")
+print("Encoded size :", len(encoded), "bits")
+----------------------------------------------------
+
+3.Fractional Knapsack
+n = int(input("Enter number of items: "))
+
+items = []
+for i in range(n):
+    weight = int(input("Enter weight: "))
+    profit = int(input("Enter profit: "))
+    ratio = profit / weight
+    items.append([ratio, weight, profit])
+
+capacity = int(input("Enter capacity of knapsack: "))
+
+# Greedy step: highest profit/weight ratio first
+items.sort(reverse=True)
+
+total_profit = 0
+for item in items:
+    ratio = item[0]
+    weight = item[1]
+    profit = item[2]
+    if capacity >= weight:
+        # take the whole item
+        capacity = capacity - weight
+        total_profit = total_profit + profit
+    else:
+        # take only the fraction that fits
+        total_profit = total_profit + ratio * capacity
+        break
+
+print("Maximum profit:", total_profit)
+----------------------------------------------------
+
+4. 0-1 KnapSack Problem
+# number of items and their weights and profits
+n = int(input("Enter number of items: "))
+
+weight = []
+profit = []
+for i in range(n):
+    weight.append(int(input("Enter weight: ")))
+    profit.append(int(input("Enter profit: ")))
+
+capacity = int(input("Enter capacity of knapsack: "))
+
+# table[i][w] = best profit using first i items with capacity w
+# rows = items (0 to n), columns = capacity (0 to W), all start as 0
+table = []
+for i in range(n + 1):
+    row = []
+    for w in range(capacity + 1):
+        row.append(0)
+    table.append(row)
+
+# fill the table item by item, for every capacity from 1 to W
+for i in range(1, n + 1):
+    for w in range(1, capacity + 1):
+
+        # the current item is item i, stored at index i - 1 in the lists
+        if weight[i - 1] <= w:
+            # a = take the item: its profit + best profit from the remaining capacity
+            a = profit[i - 1] + table[i - 1][w - weight[i - 1]]
+            # b = skip the item: best profit we already had without it
+            b = table[i - 1][w]
+
+            # keep whichever gives more profit
+            if a > b:
+                table[i][w] = a
+            else:
+                table[i][w] = b
+        else:
+            # item is too heavy for this capacity, so we cannot take it
+            table[i][w] = table[i - 1][w]
+
+# last cell = all n items considered with full capacity
+print("Maximum profit:", table[n][capacity])
+
+-----------------------------------------------------------------------------
+
+5.N-Queens Backtracking Problem
+n = int(input("Enter number of queens: "))
+first_row = int(input("Enter row of first queen: "))
+first_col = int(input("Enter column of first queen: "))
+
+board = []
+for i in range(n):
+    line = []
+    for j in range(n):
+        line.append(0)
+    board.append(line)
+
+board[first_row][first_col] = 1
+
+
+def is_safe(row, col):
+    # compare with every queen already on the board
+    for i in range(n):
+        for j in range(n):
+            if board[i][j] == 1:
+                if j == col or abs(i - row) == abs(j - col):
+                    return False
+    return True
+
+
+def solve(row):
+    if row == n:
+        return True
+
+    # this row already has the first queen
+    if row == first_row:
+        return solve(row + 1)
+
+    for col in range(n):
+        if is_safe(row, col):
+            board[row][col] = 1
+            if solve(row + 1):
+                return True
+            board[row][col] = 0  # backtrack
+
+    return False
+
+
+if solve(0):
+    print("\nFinal N-Queens matrix:")
+    for i in range(n):
+        for j in range(n):
+            print(board[i][j], end=" ")
+        print()
+else:
+    print("No solution exists")
+---------------------------------------------------------------
+5.N-Queens Backtracking Problem
+n = int(input("Enter number of queens: "))
+first_row = int(input("Enter row of first queen: "))
+first_col = int(input("Enter column of first queen: "))
+
+board = []
+for i in range(n):
+    line = []
+    for j in range(n):
+        line.append(0)
+    board.append(line)
+
+board[first_row][first_col] = 1
+
+
+def is_safe(row, col):
+    # compare with every queen already on the board
+    for i in range(n):
+        for j in range(n):
+            if board[i][j] == 1:
+                if j == col or abs(i - row) == abs(j - col):
+                    return False
+    return True
+
+
+def solve(row):
+    if row == n:
+        return True
+
+    # this row already has the first queen
+    if row == first_row:
+        return solve(row + 1)
+
+    for col in range(n):
+        if is_safe(row, col):
+            board[row][col] = 1
+            if solve(row + 1):
+                return True
+            board[row][col] = 0  # backtrack
+
+    return False
+
+
+if solve(0):
+    print("\nFinal N-Queens matrix:")
+    for i in range(n):
+        for j in range(n):
+            print(board[i][j], end=" ")
+        print()
+else:
+    print("No solution exists")
+---------------------------------------------------------------
+
+
+
